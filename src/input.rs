@@ -83,19 +83,40 @@ pub fn generate_mouse_click_inputs(
 pub fn generate_key_inputs(c: char) -> [INPUT; 2] {
     let mut inputs = [INPUT::default(); 2];
 
-    inputs[0].r#type = INPUT_KEYBOARD;
-    inputs[0].Anonymous.ki = KEYBDINPUT {
-        wScan: c as u16,
-        dwFlags: KEYEVENTF_UNICODE,
-        ..Default::default()
+    let vk = match c {
+        '\n' | '\r' => Some(VK_RETURN),
+        '\t' => Some(VK_TAB),
+        _ => None,
     };
 
-    inputs[1].r#type = INPUT_KEYBOARD;
-    inputs[1].Anonymous.ki = KEYBDINPUT {
-        wScan: c as u16,
-        dwFlags: KEYEVENTF_UNICODE | KEYEVENTF_KEYUP,
-        ..Default::default()
-    };
+    if let Some(vk_code) = vk {
+        inputs[0].r#type = INPUT_KEYBOARD;
+        inputs[0].Anonymous.ki = KEYBDINPUT {
+            wVk: vk_code,
+            ..Default::default()
+        };
+
+        inputs[1].r#type = INPUT_KEYBOARD;
+        inputs[1].Anonymous.ki = KEYBDINPUT {
+            wVk: vk_code,
+            dwFlags: KEYEVENTF_KEYUP,
+            ..Default::default()
+        };
+    } else {
+        inputs[0].r#type = INPUT_KEYBOARD;
+        inputs[0].Anonymous.ki = KEYBDINPUT {
+            wScan: c as u16,
+            dwFlags: KEYEVENTF_UNICODE,
+            ..Default::default()
+        };
+
+        inputs[1].r#type = INPUT_KEYBOARD;
+        inputs[1].Anonymous.ki = KEYBDINPUT {
+            wScan: c as u16,
+            dwFlags: KEYEVENTF_UNICODE | KEYEVENTF_KEYUP,
+            ..Default::default()
+        };
+    }
 
     inputs
 }
